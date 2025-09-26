@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College API Frontend</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { margin: 5px; padding: 10px 15px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+  <h2>College API Frontend</h2>
+  <button onclick="fetchData('students')">View Students</button>
+  <button onclick="fetchData('courses')">View Courses</button>
+  <button onclick="fetchData('teachers')">View Teachers</button>
+
+  <div id="tableData"></div>
+
+  <script>
+    const apiUrl = "http://127.0.0.1:5000";
+
+    async function fetchData(endpoint) {
+      try {
+        let response = await fetch(`${apiUrl}/${endpoint}`);
+        let data = await response.json();
+        displayTable(data);
+      } catch (err) {
+        alert("Error fetching data: " + err);
+      }
+    }
+
+    function displayTable(data) {
+      if (data.length === 0) {
+        document.getElementById("tableData").innerHTML = "<p>No data found.</p>";
+        return;
+      }
+
+      let html = "<table><tr>";
+      for (let key in data[0]) {
+        html += `<th>${key}</th>`;
+      }
+      html += "</tr>";
+
+      data.forEach(item => {
+        html += "<tr>";
+        for (let key in item) {
+          html += `<td>${item[key]}</td>`;
+        }
+        html += "</tr>";
+      });
+
+      html += "</table>";
+      document.getElementById("tableData").innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
+
