@@ -15,3 +15,5 @@ jobs:
         run: npm install -g newman
       - name: Run Postman Tests
         run: newman run CollegeAPI.postman_collection.json
+      - name: Run Postman Tests
+        run: newman run newman/CollegeAPI.postman_collection.json
