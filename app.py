@@ -1,6 +1,7 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template_string, redirect, url_for
 from flask_cors import CORS
 import sqlite3
+
 app = Flask(__name__)
 CORS(app)
 
@@ -38,6 +39,20 @@ def init_db():
 
 init_db()
 
+# ----------------- Home route -----------------
+@app.route("/")
+def home():
+    # Simple homepage with links
+    html = """
+    <h1>College Database</h1>
+    <ul>
+        <li><a href="/students">Students</a></li>
+        <li><a href="/courses">Courses</a></li>
+        <li><a href="/teachers">Teachers</a></li>
+    </ul>
+    """
+    return render_template_string(html)
+
 # ----------------- Students -----------------
 @app.route('/students', methods=['GET', 'POST'])
 def students():
@@ -52,7 +67,16 @@ def students():
     else:
         students = cursor.execute('SELECT * FROM students').fetchall()
         conn.close()
-        return jsonify([dict(student) for student in students])
+        html = """
+        <h1>Students</h1>
+        <ul>
+        {% for student in students %}
+            <li>{{ student['id'] }}: {{ student['name'] }}</li>
+        {% endfor %}
+        </ul>
+        <a href="/">Back to Home</a>
+        """
+        return render_template_string(html, students=students)
 
 # ----------------- Courses -----------------
 @app.route('/courses', methods=['GET', 'POST'])
@@ -68,7 +92,16 @@ def courses():
     else:
         courses = cursor.execute('SELECT * FROM courses').fetchall()
         conn.close()
-        return jsonify([dict(course) for course in courses])
+        html = """
+        <h1>Courses</h1>
+        <ul>
+        {% for course in courses %}
+            <li>{{ course['id'] }}: {{ course['title'] }}</li>
+        {% endfor %}
+        </ul>
+        <a href="/">Back to Home</a>
+        """
+        return render_template_string(html, courses=courses)
 
 # ----------------- Teachers -----------------
 @app.route('/teachers', methods=['GET', 'POST'])
@@ -85,7 +118,16 @@ def teachers():
     else:
         teachers = cursor.execute('SELECT * FROM teachers').fetchall()
         conn.close()
-        return jsonify([dict(teacher) for teacher in teachers])
+        html = """
+        <h1>Teachers</h1>
+        <ul>
+        {% for teacher in teachers %}
+            <li>{{ teacher['id'] }}: {{ teacher['name'] }} - {{ teacher['subject'] }}</li>
+        {% endfor %}
+        </ul>
+        <a href="/">Back to Home</a>
+        """
+        return render_template_string(html, teachers=teachers)
 
 if __name__ == "__main__":
     app.run(debug=True)
